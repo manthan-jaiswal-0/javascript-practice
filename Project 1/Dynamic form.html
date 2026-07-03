@@ -1,0 +1,251 @@
+<!doctype html>
+<html ng-app="dynamicFormApp">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Dynamic Form with Validation</title>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+    <script src="app.js"></script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 520px;
+      }
+
+      .card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 35px;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+      }
+
+      h2 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 8px;
+        font-size: 30px;
+      }
+
+      .subtitle {
+        text-align: center;
+        color: #777;
+        margin-bottom: 30px;
+        font-size: 15px;
+      }
+
+      .form-field {
+        margin-bottom: 22px;
+      }
+
+      label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #444;
+      }
+
+      .required {
+        color: red;
+      }
+
+      input[type="text"],
+      input[type="email"],
+      select {
+        width: 100%;
+        padding: 12px 14px;
+        font-size: 15px;
+        border: 2px solid #ddd;
+        border-radius: 10px;
+        transition: 0.3s;
+        outline: none;
+        background: #fafafa;
+      }
+
+      input:focus,
+      select:focus {
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 10px rgba(102, 126, 234, 0.25);
+      }
+
+      select {
+        cursor: pointer;
+      }
+
+      .checkbox-box {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #f8f9ff;
+        padding: 14px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+      }
+
+      .checkbox-box input {
+        width: 18px;
+        height: 18px;
+      }
+
+      .error {
+        margin-top: 7px;
+        color: #e63946;
+        background: #ffecec;
+        padding: 8px 10px;
+        border-left: 4px solid #e63946;
+        border-radius: 6px;
+        font-size: 13px;
+      }
+
+      button {
+        width: 100%;
+        padding: 14px;
+        font-size: 16px;
+        font-weight: bold;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(to right, #667eea, #764ba2);
+        color: white;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 18px rgba(102, 126, 234, 0.35);
+      }
+
+      @media (max-width: 600px) {
+        .card {
+          padding: 25px;
+        }
+
+        h2 {
+          font-size: 25px;
+        }
+      }
+    </style>
+  </head>
+
+  <body ng-controller="FormController">
+    <div class="container">
+      <div class="card">
+        <h2>Dynamic Form</h2>
+        <p class="subtitle">Please fill in your details below</p>
+
+        <form name="dynamicForm" ng-submit="submitForm()" novalidate>
+          <div ng-repeat="field in formConfig" class="form-field">
+            <!-- Text / Email -->
+
+            <div ng-if="field.type === 'text'">
+              <label>
+                {{field.label}}
+                <span class="required">*</span>
+              </label>
+
+              <input
+                type="text"
+                name="{{field.model}}"
+                ng-model="formData[field.model]"
+                ng-required="field.validation.required"
+                ng-pattern="field.validation.pattern"
+                ng-if="!field.validation.email"
+              />
+
+              <input
+                type="email"
+                name="{{field.model}}"
+                ng-model="formData[field.model]"
+                ng-required="field.validation.required"
+                ng-if="field.validation.email"
+              />
+
+              <div
+                class="error"
+                ng-show="dynamicForm[field.model].$touched && dynamicForm[field.model].$invalid"
+              >
+                <div ng-if="dynamicForm[field.model].$error.required">
+                  ⚠ {{field.errorMessages.required}}
+                </div>
+
+                <div ng-if="dynamicForm[field.model].$error.pattern">
+                  ⚠ {{field.errorMessages.pattern}}
+                </div>
+
+                <div ng-if="dynamicForm[field.model].$error.email">
+                  ⚠ {{field.errorMessages.email}}
+                </div>
+              </div>
+            </div>
+
+            <!-- Select -->
+
+            <div ng-if="field.type === 'select'">
+              <label>
+                {{field.label}}
+                <span class="required">*</span>
+              </label>
+
+              <select
+                name="{{field.model}}"
+                ng-model="formData[field.model]"
+                ng-required="field.validation.required"
+              >
+                <option value="">-- Select --</option>
+
+                <option ng-repeat="opt in field.options" value="{{opt}}">
+                  {{opt}}
+                </option>
+              </select>
+
+              <div
+                class="error"
+                ng-show="dynamicForm[field.model].$touched && dynamicForm[field.model].$invalid"
+              >
+                ⚠ {{field.errorMessages.required}}
+              </div>
+            </div>
+
+            <!-- Checkbox -->
+
+            <div ng-if="field.type === 'checkbox'">
+              <div class="checkbox-box">
+                <input
+                  type="checkbox"
+                  ng-model="formData[field.model]"
+                  ng-true-value="true"
+                  ng-false-value="false"
+                />
+
+                <label style="margin: 0"> {{field.label}} </label>
+              </div>
+
+              <div class="error" ng-show="isRequiredCheckboxInvalid(field)">
+                ⚠ {{field.errorMessages.required}}
+              </div>
+            </div>
+          </div>
+
+          <button type="submit">Submit Form</button>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>
